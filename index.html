@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Letter of Gratitude — Sambhav Jain</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:#0a0e1a;
+  color:#e8dfc8;
+  font-family:'DM Sans',sans-serif;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* Custom cursor */
+#cursor{
+  position:fixed;width:12px;height:12px;
+  background:rgba(212,177,106,0.8);
+  border-radius:50%;pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.1s,width 0.3s,height 0.3s,opacity 0.3s;
+  mix-blend-mode:screen;
+}
+#cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(212,177,106,0.3);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:transform 0.15s ease-out,width 0.3s,height 0.3s;
+}
+
+/* Paper airplane navigator */
+#airplane{
+  position:fixed;z-index:1000;
+  width:32px;height:32px;
+  pointer-events:none;
+  transition:opacity 0.5s;
+  filter:drop-shadow(0 0 8px rgba(212,177,106,0.6));
+}
+
+/* Sound toggle */
+#sound-btn{
+  position:fixed;bottom:2rem;right:2rem;z-index:1001;
+  background:rgba(10,14,26,0.8);
+  border:1px solid rgba(212,177,106,0.3);
+  color:#d4b16a;
+  padding:0.5rem 1rem;
+  border-radius:2rem;
+  font-family:'DM Sans',sans-serif;
+  font-size:12px;
+  cursor:pointer;
+  letter-spacing:0.1em;
+  backdrop-filter:blur(10px);
+  transition:all 0.3s;
+}
+#sound-btn:hover{border-color:rgba(212,177,106,0.7);background:rgba(212,177,106,0.1)}
+
+/* Progress dots */
+#progress{
+  position:fixed;right:1.5rem;top:50%;transform:translateY(-50%);
+  z-index:1001;display:flex;flex-direction:column;gap:0.75rem;
+}
+.pdot{
+  width:6px;height:6px;border-radius:50%;
+  background:rgba(212,177,106,0.2);
+  border:1px solid rgba(212,177,106,0.3);
+  cursor:pointer;transition:all 0.3s;
+}
+.pdot.active{background:#d4b16a;box-shadow:0 0 8px rgba(212,177,106,0.5)}
+
+/* Ambient canvas */
+#particle-canvas{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  z-index:0;pointer-events:none;
+}
+
+/* ===================== SCENE STYLES ===================== */
+.scene{
+  position:relative;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  z-index:1;overflow:hidden;
+}
+
+/* Scene 1: Envelope */
+#scene1{background:#050810}
+.envelope-wrap{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;cursor:pointer;
+}
+.envelope{
+  width:280px;height:180px;position:relative;
+  transform-style:preserve-3d;
+  transition:transform 0.3s;
+}
+.envelope:hover{transform:scale(1.03) rotateY(3deg)}
+.env-body{
+  width:280px;height:180px;
+  background:linear-gradient(135deg,#1a1f35 0%,#232a45 100%);
+  border:1px solid rgba(212,177,106,0.25);
+  border-radius:4px;position:absolute;bottom:0;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5),inset 0 0 30px rgba(212,177,106,0.03);
+}
+.env-flap{
+  position:absolute;top:0;left:0;
+  width:0;height:0;
+  border-left:140px solid transparent;
+  border-right:140px solid transparent;
+  border-top:110px solid #141828;
+  transform-origin:top center;
+  transition:transform 0.8s cubic-bezier(0.4,0,0.2,1);
+  z-index:2;
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+}
+.env-flap.open{transform:rotateX(-180deg)}
+.env-letter{
+  position:absolute;top:20px;left:20px;right:20px;
+  background:linear-gradient(180deg,#f5efe0 0%,#ede4cc 100%);
+  border-radius:2px;
+  padding:1.5rem;
+  font-family:'Caveat',cursive;
+  color:#2a2010;
+  font-size:1rem;line-height:1.6;
+  transform:translateY(10px);
+  opacity:0;
+  transition:all 0.8s ease 0.5s;
+  z-index:1;
+}
+.env-letter.visible{opacity:1;transform:translateY(0)}
+.env-glow{
+  position:absolute;
+  width:200%;height:200%;
+  left:-50%;top:-50%;
+  background:radial-gradient(ellipse,rgba(212,177,106,0.08) 0%,transparent 60%);
+  animation:pulse 3s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:0.5}50%{transform:scale(1.1);opacity:1}}
+.open-hint{
+  margin-top:2rem;
+  font-size:12px;letter-spacing:0.2em;
+  color:rgba(212,177,106,0.4);
+  text-transform:uppercase;
+  animation:floatAnim 2s ease-in-out infinite;
+}
+@keyframes floatAnim{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.scene1-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem;color:rgba(212,177,106,0.6);
+  letter-spacing:0.05em;margin-top:1rem;
+  opacity:0;transition:opacity 1s ease;
+  text-align:center;
+}
+
+/* Scene 2: Arriving at SFU */
+#scene2{
+  background:linear-gradient(180deg,#060d1f 0%,#0d1628 40%,#112038 70%,#0d1a2e 100%);
+  min-height:100vh;flex-direction:column;padding:4rem 2rem;
+}
+.scene2-content{
+  max-width:680px;text-align:center;position:relative;z-index:2;
+}
+.serif-lg{
+  font-family:'Cormorant Garamond',serif;
+  font-weight:300;font-size:clamp(1.4rem,3vw,2rem);
+  line-height:1.7;color:#e8dfc8;
+  opacity:0;transform:translateY(20px);
+  transition:all 1s ease;
+}
+.serif-lg.visible{opacity:1;transform:translateY(0)}
+.handwritten-note{
+  font-family:'Caveat',cursive;
+  color:rgba(212,177,106,0.7);
+  font-size:1.1rem;margin-top:1.5rem;
+  opacity:0;transform:rotate(-2deg) translateY(10px);
+  transition:all 0.8s ease;
+}
+.handwritten-note.visible{opacity:1;transform:rotate(-2deg) translateY(0)}
+
+/* Scene 3 */
+#scene3{
+  background:linear-gradient(180deg,#080c18 0%,#0c1220 100%);
+  flex-direction:column;padding:4rem 2rem;
+}
+.lamp-glow{
+  position:absolute;top:-40px;left:50%;transform:translateX(-50%);
+  width:200px;height:200px;
+  background:radial-gradient(ellipse,rgba(255,180,50,0.12) 0%,transparent 70%);
+  animation:lampPulse 4s ease-in-out infinite;
+}
+@keyframes lampPulse{0%,100%{opacity:0.6}50%{opacity:1}}
+.stacked-books{
+  display:flex;flex-direction:column;gap:4px;margin:0 auto;
+  width:200px;
+}
+.book{
+  height:16px;border-radius:2px;
+  box-shadow:2px 2px 8px rgba(0,0,0,0.5);
+}
+.reveal-line{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,5vw,3.5rem);
+  font-weight:300;color:#d4b16a;
+  text-align:center;letter-spacing:0.05em;
+  opacity:0;transform:scale(0.9);
+  transition:all 1.2s cubic-bezier(0.4,0,0.2,1);
+  margin-top:2rem;
+}
+.reveal-line.visible{opacity:1;transform:scale(1)}
+
+/* Scene 4 */
+#scene4{
+  background:linear-gradient(180deg,#080f1e 0%,#0d1830 50%,#0a1524 100%);
+  flex-direction:column;padding:4rem 2rem;min-height:120vh;
+}
+.orb-grid{
+  display:flex;gap:3rem;flex-wrap:wrap;
+  justify-content:center;margin:3rem auto;
+  max-width:800px;
+}
+.orb{
+  width:140px;height:140px;border-radius:50%;
+  cursor:pointer;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform 0.4s;
+}
+.orb:hover{transform:scale(1.1)}
+.orb-inner{
+  width:120px;height:120px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;text-align:center;
+  padding:1rem;
+}
+.orb1-bg{
+  background:radial-gradient(circle,rgba(100,200,150,0.15) 0%,rgba(50,120,80,0.08) 60%);
+  border:1px solid rgba(100,200,150,0.2);
+  box-shadow:0 0 30px rgba(100,200,150,0.1);
+}
+.orb2-bg{
+  background:radial-gradient(circle,rgba(212,177,106,0.15) 0%,rgba(150,110,40,0.08) 60%);
+  border:1px solid rgba(212,177,106,0.2);
+  box-shadow:0 0 30px rgba(212,177,106,0.1);
+}
+.orb3-bg{
+  background:radial-gradient(circle,rgba(100,150,220,0.15) 0%,rgba(60,80,160,0.08) 60%);
+  border:1px solid rgba(100,150,220,0.2);
+  box-shadow:0 0 30px rgba(100,150,220,0.1);
+}
+.orb-label{
+  font-family:'Cormorant Garamond',serif;
+  font-size:0.8rem;letter-spacing:0.1em;
+  text-transform:uppercase;color:rgba(232,223,200,0.8);
+  margin-top:0.4rem;
+}
+.orb-icon{font-size:2rem;line-height:1}
+
+/* Orb modal */
+#orb-modal{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(5,8,16,0.95);z-index:2000;
+  display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(20px);
+}
+#orb-modal.open{display:flex}
+.modal-content{
+  max-width:640px;padding:3rem;text-align:center;
+  animation:modalIn 0.5s ease;position:relative;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.modal-close{
+  position:absolute;top:-1rem;right:0;
+  background:none;border:none;color:rgba(212,177,106,0.5);
+  font-size:1.5rem;cursor:pointer;
+  transition:color 0.3s;
+}
+.modal-close:hover{color:#d4b16a}
+.modal-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.5rem;font-weight:300;
+  color:#d4b16a;margin-bottom:1.5rem;
+}
+.modal-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.2rem;line-height:1.8;
+  color:#c8bfa8;font-style:italic;
+}
+.modal-visual{
+  width:100%;height:120px;margin-bottom:2rem;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* Scene 5 */
+#scene5{
+  background:linear-gradient(180deg,#070d1c 0%,#0a1220 100%);
+  flex-direction:column;padding:4rem 2rem;
+}
+.desk-top{
+  width:100%;max-width:600px;
+  background:linear-gradient(180deg,#1a1208 0%,#150e06 100%);
+  border-radius:8px;
+  border:1px solid rgba(212,177,106,0.1);
+  padding:3rem 2rem;
+  position:relative;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);
+}
+.desk-item{
+  position:relative;cursor:pointer;
+  transition:transform 0.3s;display:inline-block;
+}
+.desk-item:hover{transform:scale(1.1) rotate(3deg)}
+.desk-item:hover .tooltip{opacity:1;transform:translateX(-50%) translateY(-5px)}
+.tooltip{
+  position:absolute;bottom:110%;left:50%;
+  transform:translateX(-50%) translateY(0);
+  background:rgba(10,14,26,0.95);
+  border:1px solid rgba(212,177,106,0.3);
+  color:#d4b16a;
+  font-family:'Caveat',cursive;
+  font-size:0.9rem;padding:0.5rem 1rem;
+  border-radius:0.5rem;white-space:nowrap;
+  opacity:0;transition:all 0.3s;
+  pointer-events:none;
+  backdrop-filter:blur(10px);
+  z-index:10;
+}
+.tooltip::after{
+  content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);
+  border:6px solid transparent;
+  border-top-color:rgba(212,177,106,0.3);
+}
+
+/* Scene 6 */
+#scene6{
+  background:linear-gradient(180deg,#050810 0%,#080f1e 30%,#0d1825 60%,#0a1520 100%);
+  flex-direction:column;padding:4rem 2rem;min-height:120vh;
+}
+.legacy-text{
+  max-width:680px;text-align:center;position:relative;z-index:2;
+}
+.big-serif{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.6rem,4vw,2.8rem);
+  font-weight:300;line-height:1.5;
+  color:#e8dfc8;margin-bottom:1.5rem;
+}
+.gold-accent{color:#d4b16a}
+#constellation-canvas{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  z-index:1;pointer-events:none;
+}
+
+/* Scene 7 */
+#scene7{
+  background:#050810;
+  flex-direction:column;padding:4rem 2rem;min-height:80vh;
+}
+.signature-wrap{
+  max-width:500px;text-align:center;
+}
+.signature-name{
+  font-family:'Caveat',cursive;
+  font-size:2.5rem;color:#d4b16a;
+  line-height:1.3;
+}
+.signature-detail{
+  font-family:'DM Sans',sans-serif;
+  font-size:0.85rem;letter-spacing:0.15em;
+  color:rgba(212,177,106,0.5);
+  text-transform:uppercase;margin-top:0.25rem;
+}
+.final-line{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-size:1.3rem;
+  color:rgba(232,223,200,0.7);
+  margin-top:2rem;
+}
+.pen-line{
+  width:0;height:1px;
+  background:linear-gradient(90deg,#d4b16a,rgba(212,177,106,0.1));
+  margin:1rem auto;transition:width 1.5s ease;
+}
+.pen-line.drawn{width:200px}
+
+/* Shared */
+.section-label{
+  font-family:'DM Sans',sans-serif;
+  font-size:11px;letter-spacing:0.3em;
+  text-transform:uppercase;color:rgba(212,177,106,0.4);
+  margin-bottom:2rem;
+}
+.gold-line{
+  width:60px;height:1px;
+  background:linear-gradient(90deg,transparent,#d4b16a,transparent);
+  margin:1.5rem auto;
+}
+.fade-in{opacity:0;transition:opacity 1.2s ease,transform 1s ease}
+.fade-in.visible{opacity:1}
+.slide-up{transform:translateY(30px)}
+.slide-up.visible{transform:translateY(0)}
+
+#rain-canvas{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  z-index:0;pointer-events:none;opacity:0.15;
+}
+
+@keyframes floatPlane{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+@media(max-width:640px){
+  .orb-grid{gap:1.5rem}
+  .orb{width:110px;height:110px}
+  .orb-inner{width:90px;height:90px}
+  .desk-top{padding:2rem 1rem}
+  #progress{display:none}
+}
+</style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+<canvas id="rain-canvas"></canvas>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<svg id="airplane" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:fixed;top:80px;left:50%;z-index:1000;pointer-events:none;filter:drop-shadow(0 0 8px rgba(212,177,106,0.6));width:32px;height:32px">
+  <path d="M6 24L42 8L30 42L22 30L6 24Z" fill="rgba(212,177,106,0.9)" stroke="rgba(212,177,106,0.5)" stroke-width="1"/>
+  <path d="M22 30L30 22" stroke="rgba(212,177,106,0.6)" stroke-width="1" stroke-dasharray="2 2"/>
+</svg>
+
+<div id="progress" style="position:fixed;right:1.5rem;top:50%;transform:translateY(-50%);z-index:1001;display:flex;flex-direction:column;gap:0.75rem;">
+  <div class="pdot active" onclick="scrollToScene(1)" title="Opening"></div>
+  <div class="pdot" onclick="scrollToScene(2)" title="Arrival"></div>
+  <div class="pdot" onclick="scrollToScene(3)" title="Journey"></div>
+  <div class="pdot" onclick="scrollToScene(4)" title="Memories"></div>
+  <div class="pdot" onclick="scrollToScene(5)" title="Gratitude"></div>
+</div>
+
+<button id="sound-btn" onclick="toggleSound()">♪ ambient sound</button>
+
+<!-- SCENE 1: ENVELOPE -->
+<section class="scene" id="scene1">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(212,177,106,0.04) 0%,transparent 70%)"></div>
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;" id="envelope-wrap" onclick="openEnvelope()">
+    <div class="env-glow" style="position:absolute;width:400px;height:400px;background:radial-gradient(ellipse,rgba(212,177,106,0.08) 0%,transparent 60%);animation:pulse 3s ease-in-out infinite;pointer-events:none"></div>
+    <div class="envelope" id="envelope" style="cursor:pointer">
+      <div class="env-body">
+        <div class="env-letter" id="env-letter">
+          <p style="font-size:1rem;line-height:1.7;color:#3a2a10">"Some acts of kindness continue long after they are given."</p>
+          <p style="margin-top:1rem;font-size:0.9rem;color:#5a3a18">— This is one of them.</p>
+        </div>
+      </div>
+      <div class="env-flap" id="env-flap"></div>
+    </div>
+    <p style="margin-top:2rem;font-size:12px;letter-spacing:0.2em;color:rgba(212,177,106,0.4);text-transform:uppercase;animation:floatAnim 2s ease-in-out infinite">click to open</p>
+  </div>
+  <p class="scene1-text" id="scene1-sub" style="position:absolute;bottom:3rem">A letter of sincere gratitude</p>
+</section>
+
+<!-- SCENE 2: ARRIVING -->
+<section class="scene" id="scene2">
+  <svg style="position:absolute;bottom:0;left:0;width:100%;height:50%" viewBox="0 0 1200 300" preserveAspectRatio="none">
+    <polygon points="0,300 0,200 100,120 200,180 350,80 500,150 650,60 800,130 950,50 1100,110 1200,70 1200,300" fill="#0a1520" opacity="0.9"/>
+    <polygon points="0,300 0,240 150,170 300,210 450,140 600,180 750,100 900,160 1050,90 1200,140 1200,300" fill="#060d1a" opacity="0.9"/>
+  </svg>
+  <div class="scene2-content">
+    <p class="section-label fade-in">Chapter I — Arrival</p>
+    <p class="serif-lg fade-in slide-up">
+      When I began my journey at Simon Fraser University as an international student, everything felt new — the city, the people, and the challenge of building a future far from home.
+    </p>
+    <div class="gold-line fade-in" style="transition-delay:0.4s"></div>
+    <p class="handwritten-note fade-in" style="transition-delay:0.6s">— arriving in Vancouver, 2024</p>
+    <div style="margin-top:2rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <span style="font-family:'Caveat',cursive;font-size:0.85rem;color:rgba(212,177,106,0.4);border:1px solid rgba(212,177,106,0.15);padding:0.3rem 0.8rem;border-radius:2rem">SFU Burnaby</span>
+      <span style="font-family:'Caveat',cursive;font-size:0.85rem;color:rgba(212,177,106,0.4);border:1px solid rgba(212,177,106,0.15);padding:0.3rem 0.8rem;border-radius:2rem">Electronics Eng.</span>
+      <span style="font-family:'Caveat',cursive;font-size:0.85rem;color:rgba(212,177,106,0.4);border:1px solid rgba(212,177,106,0.15);padding:0.3rem 0.8rem;border-radius:2rem">International Student</span>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 3: QUIET WEIGHT -->
+<section class="scene" id="scene3">
+  <div class="scene2-content" style="max-width:640px;position:relative">
+    <p class="section-label fade-in">Chapter II — The Weight of the Journey</p>
+    <div class="lamp-glow"></div>
+    <div class="stacked-books fade-in" style="display:flex;flex-direction:column;gap:4px;margin:0 auto;width:200px">
+      <div class="book" style="background:#2a3a6a;width:90%;height:16px;border-radius:2px;box-shadow:2px 2px 8px rgba(0,0,0,0.5)"></div>
+      <div class="book" style="background:#1e3050;width:85%;height:16px;border-radius:2px;box-shadow:2px 2px 8px rgba(0,0,0,0.5)"></div>
+      <div class="book" style="background:#3a2a5a;width:95%;height:16px;border-radius:2px;box-shadow:2px 2px 8px rgba(0,0,0,0.5)"></div>
+      <div class="book" style="background:#1a2840;width:80%;height:16px;border-radius:2px;box-shadow:2px 2px 8px rgba(0,0,0,0.5)"></div>
+      <div class="book" style="background:#2a1e48;width:88%;height:16px;border-radius:2px;box-shadow:2px 2px 8px rgba(0,0,0,0.5)"></div>
+    </div>
+    <p class="serif-lg fade-in slide-up" style="transition-delay:0.3s;margin-top:2rem">
+      There were moments filled with uncertainty — balancing academics, responsibilities, and the pressure that many students quietly carry.
+    </p>
+    <div class="gold-line fade-in" style="transition-delay:0.6s"></div>
+    <p class="serif-lg fade-in slide-up" style="transition-delay:0.8s;font-size:1.1rem;color:#b8b0a0">
+      Receiving the <em style="color:#d4b16a">William Roy Kuzenko and Jannette Marianne Zimmerman Memorial Scholarship</em> became more than financial support.
+    </p>
+    <p class="reveal-line fade-in" style="font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,5vw,3.5rem);font-weight:300;color:#d4b16a;text-align:center;letter-spacing:0.05em;opacity:0;transform:scale(0.9);transition:all 1.2s cubic-bezier(0.4,0,0.2,1);margin-top:2rem;transition-delay:1.2s">
+      It became reassurance.
+    </p>
+    <p class="serif-lg fade-in slide-up" style="transition-delay:1.4s;font-size:1rem;margin-top:1.5rem;color:#b8b0a0">
+      After arriving in January 2024, I carried the burden of tuition for over a year and a half. The scholarship in Fall 2025 lifted that hard weight off my head for that semester, allowing me to concentrate more deeply on university activities. With tuition no longer weighing on that semester, I could shift my energy away from balancing work hours and toward the campus life I'd hoped for, including honing my skills in community involvement. As someone who deeply cares about community impact, I work part-time as a tutor, helping students from diverse backgrounds including NCAA athletes, Indigenous students, WUSC refugees, and high schoolers. I've seen firsthand how access to support changes outcomes — and that's why I believe education, when made accessible, can break every barrier to success.
+    </p>
+  </div>
+</section>
+
+<!-- SCENE 4: MEMORY ORBS -->
+<section class="scene" id="scene4">
+  <div class="scene2-content" style="max-width:800px">
+    <p class="section-label fade-in">Chapter III — What Your Support Created</p>
+    <p class="serif-lg fade-in slide-up" style="margin-bottom:0">Three doors opened that might otherwise have stayed closed.</p>
+    <div class="orb-grid">
+      <div class="orb fade-in" style="transition-delay:0.2s" onclick="openOrb(1)" title="Engineering">
+        <div class="orb-inner orb1-bg">
+          <div class="orb-icon">⚡</div>
+          <div class="orb-label">Engineering</div>
+        </div>
+      </div>
+      <div class="orb fade-in" style="transition-delay:0.4s" onclick="openOrb(2)" title="Community">
+        <div class="orb-inner orb2-bg">
+          <div class="orb-icon">🌐</div>
+          <div class="orb-label">Community</div>
+        </div>
+      </div>
+      <div class="orb fade-in" style="transition-delay:0.6s" onclick="openOrb(3)" title="Growth">
+        <div class="orb-inner orb3-bg">
+          <div class="orb-icon">✦</div>
+          <div class="orb-label">Growth</div>
+        </div>
+      </div>
+    </div>
+    <p style="font-family:'Caveat',cursive;color:rgba(212,177,106,0.35);font-size:0.9rem;margin-top:1rem">— click each to explore</p>
+  </div>
+</section>
+
+<!-- Orb Modal -->
+<div id="orb-modal" onclick="closeOrb(event)" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(5,8,16,0.95);z-index:2000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(20px)">
+  <div class="modal-content" id="modal-inner" style="max-width:640px;padding:3rem;text-align:center;animation:modalIn 0.5s ease;position:relative;border-top:3px solid rgba(212,177,106,0.4)">
+    <button class="modal-close" onclick="closeOrbBtn()" style="position:absolute;top:0.5rem;right:1rem;background:none;border:none;color:rgba(212,177,106,0.5);font-size:1.5rem;cursor:pointer">✕</button>
+    <div class="modal-visual" id="modal-visual"></div>
+    <p class="modal-title" id="modal-title"></p>
+    <p class="modal-text" id="modal-text"></p>
+  </div>
+</div>
+
+<!-- SCENE 5: FINAL -->
+<section class="scene" id="scene5">
+  <div class="signature-wrap">
+    <p class="section-label fade-in">Chapter IV — With sincere gratitude</p>
+<section class="scene" id="scene6">
+  <canvas id="constellation-canvas" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none"></canvas>
+  <div class="legacy-text">
+    <p class="section-label fade-in">Chapter V — Legacy & Future</p>
+    <p class="big-serif fade-in slide-up">Scholarships do more than support education.</p>
+    <div class="gold-line fade-in" style="transition-delay:0.4s"></div>
+    <p class="big-serif fade-in slide-up" style="transition-delay:0.6s">They create <span class="gold-accent">opportunities</span>, confidence, and futures that continue forward.</p>
+    <p class="serif-lg fade-in slide-up" style="transition-delay:1s;font-size:1.1rem;margin-top:1.5rem;color:#b8b0a0">Your generosity became part of my journey, and one day, I hope to create that same opportunity for someone else.</p>
+    <div style="width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(212,177,106,0.2),transparent);margin:3rem 0"></div>
+    <p class="fade-in" style="transition-delay:1.4s;font-family:'Caveat',cursive;color:#d4b16a;font-size:3rem;letter-spacing:0.1em">Thank You</p>
+  </div>
+</section>
+
+<!-- SCENE 6: FINAL -->
+<section class="scene" id="scene6">
+  <div class="signature-wrap">
+    <p class="section-label fade-in">With sincere gratitude</p>
+    <div class="pen-line" id="pen-line"></div>
+    <div style="opacity:0;transition:opacity 1s ease;margin:1rem 0" id="sig-block">
+      <p class="signature-name">Sambhav Jain</p>
+      <p class="signature-detail">Electronics Engineering Student</p>
+      <p class="signature-detail">Simon Fraser University</p>
+    </div>
+    <div class="gold-line"></div>
+    <p class="final-line fade-in" style="transition-delay:0.5s">"Thank you for believing in students like me."</p>
+    <div style="margin-top:3rem;opacity:0;transition:opacity 1.5s ease;transition-delay:1s;text-align:center" id="final-plane">
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none" style="filter:drop-shadow(0 0 16px rgba(212,177,106,0.5));animation:floatPlane 3s ease-in-out infinite">
+        <path d="M6 24L42 8L30 42L22 30L6 24Z" fill="rgba(212,177,106,0.9)" stroke="rgba(212,177,106,0.3)" stroke-width="1"/>
+      </svg>
+      <p style="font-family:'Caveat',cursive;color:rgba(212,177,106,0.3);font-size:0.85rem;margin-top:0.5rem">Kindness travels forward.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+// ===================== CURSOR =====================
+const cursor=document.getElementById('cursor');
+const ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=mx+'px';cursor.style.top=my+'px';
+});
+(function animRing(){
+  rx+=(mx-rx)*0.1;ry+=(my-ry)*0.1;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+})();
+document.querySelectorAll('[onclick],.orb,.desk-item,.pdot,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.width='20px';cursor.style.height='20px';ring.style.width='50px';ring.style.height='50px'});
+  el.addEventListener('mouseleave',()=>{cursor.style.width='12px';cursor.style.height='12px';ring.style.width='36px';ring.style.height='36px'});
+});
+
+// ===================== PARTICLES =====================
+const pc=document.getElementById('particle-canvas');
+const pctx=pc.getContext('2d');
+pc.width=window.innerWidth;pc.height=window.innerHeight;
+const particles=[];
+for(let i=0;i<120;i++) particles.push({x:Math.random()*pc.width,y:Math.random()*pc.height,r:Math.random()*1.5+0.3,vx:(Math.random()-0.5)*0.3,vy:(Math.random()-0.5)*0.3,o:Math.random()*0.5+0.1,color:Math.random()<0.3?'212,177,106':'232,223,200'});
+(function animP(){
+  pctx.clearRect(0,0,pc.width,pc.height);
+  particles.forEach(p=>{
+    const dx=mx-p.x,dy=my-p.y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<100){p.x+=dx*0.01;p.y+=dy*0.01}
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=pc.width;if(p.x>pc.width)p.x=0;
+    if(p.y<0)p.y=pc.height;if(p.y>pc.height)p.y=0;
+    pctx.beginPath();pctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    pctx.fillStyle=`rgba(${p.color},${p.o})`;pctx.fill();
+  });
+  requestAnimationFrame(animP);
+})();
+
+// ===================== RAIN =====================
+const rc=document.getElementById('rain-canvas');
+const rctx=rc.getContext('2d');
+rc.width=window.innerWidth;rc.height=window.innerHeight;
+const drops=[];
+for(let i=0;i<80;i++) drops.push({x:Math.random()*rc.width,y:Math.random()*rc.height,l:Math.random()*20+10,v:Math.random()*3+2,o:Math.random()*0.3+0.05});
+(function animR(){
+  rctx.clearRect(0,0,rc.width,rc.height);
+  drops.forEach(d=>{
+    rctx.beginPath();rctx.moveTo(d.x,d.y);rctx.lineTo(d.x-d.l*0.15,d.y+d.l);
+    rctx.strokeStyle=`rgba(150,200,255,${d.o})`;rctx.lineWidth=0.5;rctx.stroke();
+    d.y+=d.v;d.x-=0.3;
+    if(d.y>rc.height){d.y=-20;d.x=Math.random()*rc.width}
+  });
+  requestAnimationFrame(animR);
+})();
+
+// ===================== ENVELOPE =====================
+let opened=false;
+function openEnvelope(){
+  if(opened)return;opened=true;
+  document.getElementById('env-flap').classList.add('open');
+  setTimeout(()=>{
+    document.getElementById('env-letter').classList.add('visible');
+    document.getElementById('scene1-sub').style.opacity='1';
+  },600);
+  if(!playing) toggleSound();
+  setTimeout(()=>document.getElementById('scene2').scrollIntoView({behavior:'smooth'}),2800);
+}
+
+// ===================== SCROLL / OBSERVE =====================
+const scenes=[null,'scene1','scene2','scene3','scene4','scene5'];
+function scrollToScene(n){document.getElementById(scenes[n]).scrollIntoView({behavior:'smooth'})}
+const dots=document.querySelectorAll('.pdot');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:0.15});
+document.querySelectorAll('.fade-in,.reveal-line').forEach(el=>io.observe(el));
+const sio=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){
+    const idx=scenes.indexOf(e.target.id);
+    if(idx>0){dots.forEach(d=>d.classList.remove('active'));if(dots[idx-1])dots[idx-1].classList.add('active')}
+    if(e.target.id==='scene5')triggerFinal();
+  }
+}),{threshold:0.4});
+document.querySelectorAll('.scene').forEach(s=>sio.observe(s));
+
+// ===================== ORB DATA =====================
+const orbData={
+  1:{title:'Engineering',visual:'<svg width="120" height="120" viewBox="0 0 120 120"><g opacity="0.8"><line x1="10" y1="60" x2="110" y2="60" stroke="rgba(100,200,150,0.3)" stroke-width="0.5"/><path d="M10,60 Q20,45 30,60 Q40,75 50,60 Q60,45 70,60 Q80,75 90,60 Q100,45 110,60" fill="none" stroke="#64c896" stroke-width="1.5"/><circle cx="30" cy="60" r="3" fill="#64c896" opacity="0.6"/><circle cx="60" cy="60" r="3" fill="#64c896" opacity="0.6"/><circle cx="90" cy="60" r="3" fill="#64c896" opacity="0.6"/><line x1="30" y1="30" x2="30" y2="90" stroke="rgba(100,200,150,0.2)" stroke-width="0.5" stroke-dasharray="3 3"/><line x1="60" y1="20" x2="60" y2="100" stroke="rgba(100,200,150,0.2)" stroke-width="0.5" stroke-dasharray="3 3"/><line x1="90" y1="30" x2="90" y2="90" stroke="rgba(100,200,150,0.2)" stroke-width="0.5" stroke-dasharray="3 3"/></g></svg>',text:'It gave me the freedom to focus more deeply on engineering — problem solving, building projects, and pursuing ideas that genuinely challenged me to grow as a thinker and a maker.'},
+  2:{title:'Community',visual:'<svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="10" fill="rgba(212,177,106,0.4)"/><circle cx="30" cy="35" r="7" fill="rgba(212,177,106,0.25)"/><circle cx="90" cy="35" r="7" fill="rgba(212,177,106,0.25)"/><circle cx="20" cy="75" r="7" fill="rgba(212,177,106,0.25)"/><circle cx="100" cy="75" r="7" fill="rgba(212,177,106,0.25)"/><circle cx="60" cy="95" r="7" fill="rgba(212,177,106,0.25)"/><line x1="60" y1="60" x2="30" y2="35" stroke="rgba(212,177,106,0.3)" stroke-width="1"/><line x1="60" y1="60" x2="90" y2="35" stroke="rgba(212,177,106,0.3)" stroke-width="1"/><line x1="60" y1="60" x2="20" y2="75" stroke="rgba(212,177,106,0.3)" stroke-width="1"/><line x1="60" y1="60" x2="100" y2="75" stroke="rgba(212,177,106,0.3)" stroke-width="1"/><line x1="60" y1="60" x2="60" y2="95" stroke="rgba(212,177,106,0.3)" stroke-width="1"/></svg>',text:'It allowed me to contribute to the SFU community — helping classmates, joining teams, and becoming part of something larger than individual achievement. Belonging mattered more than I expected.'},
+  3:{title:'Personal Growth',visual:'<svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="75" r="30" fill="rgba(255,140,50,0.25)"/><circle cx="60" cy="75" r="18" fill="rgba(255,160,80,0.35)"/><circle cx="60" cy="75" r="8" fill="rgba(255,180,100,0.5)"/><path d="M10,55 Q30,15 60,10 Q90,15 110,55" fill="none" stroke="rgba(150,180,255,0.35)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="20" cy="25" r="1.5" fill="rgba(232,223,200,0.6)"/><circle cx="50" cy="15" r="1" fill="rgba(232,223,200,0.5)"/><circle cx="80" cy="20" r="1.5" fill="rgba(232,223,200,0.6)"/><circle cx="100" cy="35" r="1" fill="rgba(232,223,200,0.4)"/></svg>',text:'Some of the biggest changes were invisible: confidence, independence, and the feeling that I truly belonged here. That shift — from uncertain to capable — came quietly, but it changed everything.'}
+};
+function openOrb(n){
+  const d=orbData[n];
+  document.getElementById('modal-visual').innerHTML=d.visual;
+  document.getElementById('modal-title').textContent=d.title;
+  document.getElementById('modal-text').textContent=d.text;
+  document.getElementById('orb-modal').style.display='flex';
+}
+function closeOrb(e){if(e.target.id==='orb-modal')closeOrbBtn()}
+function closeOrbBtn(){document.getElementById('orb-modal').style.display='none'}
+
+// ===================== CONSTELLATION =====================
+const cc=document.getElementById('constellation-canvas');
+const cctx=cc.getContext('2d');
+function resizeC(){cc.width=cc.offsetWidth;cc.height=cc.offsetHeight}resizeC();
+const stars=[];
+for(let i=0;i<100;i++) stars.push({x:Math.random()*cc.width,y:Math.random()*cc.height,r:Math.random()*1.2+0.3,o:Math.random()*0.7+0.2,t:Math.random()*Math.PI*2});
+(function animC(){
+  cctx.clearRect(0,0,cc.width,cc.height);
+  stars.forEach(s=>{s.t+=0.02;const a=s.o*(0.5+0.5*Math.sin(s.t));cctx.beginPath();cctx.arc(s.x,s.y,s.r,0,Math.PI*2);cctx.fillStyle=`rgba(232,223,200,${a})`;cctx.fill()});
+  requestAnimationFrame(animC);
+})();
+
+// ===================== FINAL SCENE =====================
+function triggerFinal(){
+  setTimeout(()=>{
+    document.getElementById('pen-line').classList.add('drawn');
+    setTimeout(()=>document.getElementById('sig-block').style.opacity='1',800);
+    setTimeout(()=>document.getElementById('final-plane').style.opacity='1',2000);
+  },300);
+}
+
+// ===================== AIRPLANE =====================
+const plane=document.getElementById('airplane');
+window.addEventListener('scroll',()=>{
+  const p=window.scrollY/(document.body.scrollHeight-window.innerHeight);
+  const px=window.innerWidth*(0.1+p*0.8);
+  const py=80+Math.sin(p*Math.PI*4)*30;
+  const angle=Math.sin(p*Math.PI*4)*7;
+  plane.style.left=(px-16)+'px';plane.style.top=(py-16)+'px';plane.style.transform=`rotate(${angle}deg)`;
+});
+
+// ===================== SOUND =====================
+let audioCtx=null,playing=false;
+function toggleSound(){
+  const btn=document.getElementById('sound-btn');
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(!playing){
+    playing=true;btn.textContent='♫ sound on';
+    const masterGain=audioCtx.createGain();masterGain.gain.value=0.15;masterGain.connect(audioCtx.destination);
+    
+    // Reverb setup
+    const reverb=audioCtx.createConvolver();
+    const reverbBuffer=audioCtx.createBuffer(2, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+    for(let c=0;c<2;c++){
+      const data=reverbBuffer.getChannelData(c);
+      for(let i=0;i<data.length;i++) data[i]=(Math.random()-0.5)*Math.pow(1-i/data.length, 2)*0.01;
+    }
+    reverb.buffer=reverbBuffer;
+    reverb.connect(masterGain);
+    
+    // Layered pad oscillators
+    const baseFreqs=[220, 277, 330, 415]; // A3, C#4, E4, G#4
+    baseFreqs.forEach((freq, i)=>{
+      const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+      osc.type=i%2===0?'sine':'triangle'; osc.frequency.value=freq;
+      gain.gain.value=0; gain.gain.setTargetAtTime(0.05, audioCtx.currentTime + i*0.2, 4);
+      
+      // LFO for subtle modulation
+      const lfo=audioCtx.createOscillator(), lfoGain=audioCtx.createGain();
+      lfo.frequency.value=0.1 + i*0.05; lfoGain.gain.value=10;
+      lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+      lfo.start();
+      
+      osc.connect(gain); gain.connect(reverb);
+      osc.start(audioCtx.currentTime + i*0.1);
+      window._oscs=(window._oscs||[]).concat({osc, gain, lfo});
+    });
+    
+    // High octave shimmer
+    const shimmerOsc=audioCtx.createOscillator(), shimmerGain=audioCtx.createGain();
+    shimmerOsc.type='sine'; shimmerOsc.frequency.value=880; // A5
+    shimmerGain.gain.value=0; shimmerGain.gain.setTargetAtTime(0.03, audioCtx.currentTime + 2, 3);
+    shimmerOsc.connect(shimmerGain); shimmerGain.connect(reverb);
+    shimmerOsc.start();
+    window._oscs=(window._oscs||[]).concat({osc: shimmerOsc, gain: shimmerGain});
+    
+  } else {
+    playing=false;btn.textContent='♪ ambient sound';
+    (window._oscs||[]).forEach(({osc,gain,lfo})=>{
+      gain.gain.setTargetAtTime(0,audioCtx.currentTime,0.5);
+      if(lfo) lfo.stop(audioCtx.currentTime + 0.5);
+      setTimeout(()=>{try{osc.stop()}catch(e){}},1500);
+    });
+    window._oscs=[];
+  }
+}
+
+// ===================== RESIZE =====================
+window.addEventListener('resize',()=>{
+  pc.width=window.innerWidth;pc.height=window.innerHeight;
+  rc.width=window.innerWidth;rc.height=window.innerHeight;
+  resizeC();
+});
+</script>
+</body>
+</html>
