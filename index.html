@@ -296,46 +296,8 @@ body{
   background:linear-gradient(180deg,#070d1c 0%,#0a1220 100%);
   flex-direction:column;padding:4rem 2rem;
 }
-.desk-top{
-  width:100%;max-width:600px;
-  background:linear-gradient(180deg,#1a1208 0%,#150e06 100%);
-  border-radius:8px;
-  border:1px solid rgba(212,177,106,0.1);
-  padding:3rem 2rem;
-  position:relative;
-  box-shadow:0 20px 60px rgba(0,0,0,0.5);
-}
-.desk-item{
-  position:relative;cursor:pointer;
-  transition:transform 0.3s;display:inline-block;
-}
-.desk-item:hover{transform:scale(1.1) rotate(3deg)}
-.desk-item:hover .tooltip{opacity:1;transform:translateX(-50%) translateY(-5px)}
-.tooltip{
-  position:absolute;bottom:110%;left:50%;
-  transform:translateX(-50%) translateY(0);
-  background:rgba(10,14,26,0.95);
-  border:1px solid rgba(212,177,106,0.3);
-  color:#d4b16a;
-  font-family:'Caveat',cursive;
-  font-size:0.9rem;padding:0.5rem 1rem;
-  border-radius:0.5rem;white-space:nowrap;
-  opacity:0;transition:all 0.3s;
-  pointer-events:none;
-  backdrop-filter:blur(10px);
-  z-index:10;
-}
-.tooltip::after{
-  content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);
-  border:6px solid transparent;
-  border-top-color:rgba(212,177,106,0.3);
-}
 
 /* Scene 6 */
-#scene6{
-  background:linear-gradient(180deg,#050810 0%,#080f1e 30%,#0d1825 60%,#0a1520 100%);
-  flex-direction:column;padding:4rem 2rem;min-height:120vh;
-}
 .legacy-text{
   max-width:680px;text-align:center;position:relative;z-index:2;
 }
@@ -349,12 +311,6 @@ body{
 #constellation-canvas{
   position:absolute;top:0;left:0;width:100%;height:100%;
   z-index:1;pointer-events:none;
-}
-
-/* Scene 7 */
-#scene7{
-  background:#050810;
-  flex-direction:column;padding:4rem 2rem;min-height:80vh;
 }
 .signature-wrap{
   max-width:500px;text-align:center;
@@ -411,7 +367,6 @@ body{
   .orb-grid{gap:1.5rem}
   .orb{width:110px;height:110px}
   .orb-inner{width:90px;height:90px}
-  .desk-top{padding:2rem 1rem}
   #progress{display:none}
 }
 </style>
@@ -547,38 +502,31 @@ body{
 
 <!-- SCENE 5: FINAL -->
 <section class="scene" id="scene5">
-  <div class="signature-wrap">
-    <p class="section-label fade-in">Chapter IV — With sincere gratitude</p>
-<section class="scene" id="scene6">
   <canvas id="constellation-canvas" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none"></canvas>
   <div class="legacy-text">
-    <p class="section-label fade-in">Chapter V — Legacy & Future</p>
+    <p class="section-label fade-in">Chapter IV — With sincere gratitude</p>
     <p class="big-serif fade-in slide-up">Scholarships do more than support education.</p>
     <div class="gold-line fade-in" style="transition-delay:0.4s"></div>
     <p class="big-serif fade-in slide-up" style="transition-delay:0.6s">They create <span class="gold-accent">opportunities</span>, confidence, and futures that continue forward.</p>
-    <p class="serif-lg fade-in slide-up" style="transition-delay:1s;font-size:1.1rem;margin-top:1.5rem;color:#b8b0a0">Your generosity became part of my journey, and one day, I hope to create that same opportunity for someone else.</p>
+    <p class="serif-lg fade-in slide-up" style="transition-delay:1s;font-size:1.1rem;margin-top:1.5rem;color:#b8b0a0">
+      Your generosity became part of my journey, and one day I hope to create that same opportunity for someone else.
+    </p>
     <div style="width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(212,177,106,0.2),transparent);margin:3rem 0"></div>
-    <p class="fade-in" style="transition-delay:1.4s;font-family:'Caveat',cursive;color:#d4b16a;font-size:3rem;letter-spacing:0.1em">Thank You</p>
-  </div>
-</section>
-
-<!-- SCENE 6: FINAL -->
-<section class="scene" id="scene6">
-  <div class="signature-wrap">
-    <p class="section-label fade-in">With sincere gratitude</p>
-    <div class="pen-line" id="pen-line"></div>
-    <div style="opacity:0;transition:opacity 1s ease;margin:1rem 0" id="sig-block">
-      <p class="signature-name">Sambhav Jain</p>
-      <p class="signature-detail">Electronics Engineering Student</p>
-      <p class="signature-detail">Simon Fraser University</p>
-    </div>
-    <div class="gold-line"></div>
-    <p class="final-line fade-in" style="transition-delay:0.5s">"Thank you for believing in students like me."</p>
-    <div style="margin-top:3rem;opacity:0;transition:opacity 1.5s ease;transition-delay:1s;text-align:center" id="final-plane">
-      <svg width="48" height="48" viewBox="0 0 48 48" fill="none" style="filter:drop-shadow(0 0 16px rgba(212,177,106,0.5));animation:floatPlane 3s ease-in-out infinite">
-        <path d="M6 24L42 8L30 42L22 30L6 24Z" fill="rgba(212,177,106,0.9)" stroke="rgba(212,177,106,0.3)" stroke-width="1"/>
-      </svg>
-      <p style="font-family:'Caveat',cursive;color:rgba(212,177,106,0.3);font-size:0.85rem;margin-top:0.5rem">Kindness travels forward.</p>
+    <p class="fade-in" style="transition-delay:1.4s;font-family:'Caveat',cursive;color:#d4b16a;font-size:3rem;letter-spacing:0.1em">Thank you</p>
+    <div class="signature-wrap fade-in" style="transition-delay:1.8s;max-width:500px;margin:2rem auto;text-align:center">
+      <div class="pen-line" id="pen-line"></div>
+      <div style="opacity:0;transition:opacity 1s ease;margin:1rem 0" id="sig-block">
+        <p class="signature-name">Sambhav Jain</p>
+        <p class="signature-detail">Electronics Engineering Student</p>
+        <p class="signature-detail">Simon Fraser University</p>
+      </div>
+      <div class="gold-line"></div>
+      <div style="margin-top:3rem;opacity:0;transition:opacity 1.5s ease;transition-delay:0.5s;text-align:center" id="final-plane">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" style="filter:drop-shadow(0 0 16px rgba(212,177,106,0.5));animation:floatPlane 3s ease-in-out infinite">
+          <path d="M6 24L42 8L30 42L22 30L6 24Z" fill="rgba(212,177,106,0.9)" stroke="rgba(212,177,106,0.3)" stroke-width="1"/>
+        </svg>
+        <p style="font-family:'Caveat',cursive;color:rgba(212,177,106,0.3);font-size:0.85rem;margin-top:0.5rem">Kindness travels forward.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -708,9 +656,9 @@ function triggerFinal(){
 const plane=document.getElementById('airplane');
 window.addEventListener('scroll',()=>{
   const p=window.scrollY/(document.body.scrollHeight-window.innerHeight);
-  const px=window.innerWidth*(0.1+p*0.8);
-  const py=80+Math.sin(p*Math.PI*4)*30;
-  const angle=Math.sin(p*Math.PI*4)*7;
+  const px=window.innerWidth*(0.05+p*0.9);
+  const py=120+Math.sin(p*Math.PI*4)*120;
+  const angle=Math.sin(p*Math.PI*4)*35;
   plane.style.left=(px-16)+'px';plane.style.top=(py-16)+'px';plane.style.transform=`rotate(${angle}deg)`;
 });
 
@@ -719,52 +667,55 @@ let audioCtx=null,playing=false;
 function toggleSound(){
   const btn=document.getElementById('sound-btn');
   if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
   if(!playing){
     playing=true;btn.textContent='♫ sound on';
-    const masterGain=audioCtx.createGain();masterGain.gain.value=0.15;masterGain.connect(audioCtx.destination);
+    const masterGain=audioCtx.createGain();masterGain.gain.value=0.22;masterGain.connect(audioCtx.destination);
     
-    // Reverb setup
-    const reverb=audioCtx.createConvolver();
-    const reverbBuffer=audioCtx.createBuffer(2, audioCtx.sampleRate * 2, audioCtx.sampleRate);
-    for(let c=0;c<2;c++){
-      const data=reverbBuffer.getChannelData(c);
-      for(let i=0;i<data.length;i++) data[i]=(Math.random()-0.5)*Math.pow(1-i/data.length, 2)*0.01;
-    }
-    reverb.buffer=reverbBuffer;
-    reverb.connect(masterGain);
-    
-    // Layered pad oscillators
-    const baseFreqs=[220, 277, 330, 415]; // A3, C#4, E4, G#4
-    baseFreqs.forEach((freq, i)=>{
+    // Gentle melodic pads
+    const chordFreqs=[261.63,329.63,392.00,523.25]; // C4, E4, G4, C5
+    chordFreqs.forEach((freq,i)=>{
       const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
-      osc.type=i%2===0?'sine':'triangle'; osc.frequency.value=freq;
-      gain.gain.value=0; gain.gain.setTargetAtTime(0.05, audioCtx.currentTime + i*0.2, 4);
-      
-      // LFO for subtle modulation
+      osc.type='sine'; osc.frequency.value=freq;
+      gain.gain.value=0; gain.gain.setTargetAtTime(0.015, audioCtx.currentTime + i*0.2, 3.5);
       const lfo=audioCtx.createOscillator(), lfoGain=audioCtx.createGain();
-      lfo.frequency.value=0.1 + i*0.05; lfoGain.gain.value=10;
+      lfo.frequency.value=0.08 + i*0.02; lfoGain.gain.value=6;
       lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
       lfo.start();
-      
-      osc.connect(gain); gain.connect(reverb);
+      osc.connect(gain); gain.connect(masterGain);
       osc.start(audioCtx.currentTime + i*0.1);
-      window._oscs=(window._oscs||[]).concat({osc, gain, lfo});
+      window._oscs=(window._oscs||[]).concat({osc,gain,lfo});
     });
     
-    // High octave shimmer
-    const shimmerOsc=audioCtx.createOscillator(), shimmerGain=audioCtx.createGain();
-    shimmerOsc.type='sine'; shimmerOsc.frequency.value=880; // A5
-    shimmerGain.gain.value=0; shimmerGain.gain.setTargetAtTime(0.03, audioCtx.currentTime + 2, 3);
-    shimmerOsc.connect(shimmerGain); shimmerGain.connect(reverb);
-    shimmerOsc.start();
-    window._oscs=(window._oscs||[]).concat({osc: shimmerOsc, gain: shimmerGain});
+    // Melodic bell motif with gentle rhythm
+    const bellPattern=[523.25, 659.25, 783.99, 659.25, 523.25];
+    const scheduleBell=(offset)=>{
+      bellPattern.forEach((freq,index)=>{
+        const start=audioCtx.currentTime + offset + index * 0.9;
+        const duration=0.9;
+        const osc=audioCtx.createOscillator();
+        const gain=audioCtx.createGain();
+        osc.type='sine'; osc.frequency.value=freq;
+        gain.gain.value=0;
+        osc.connect(gain); gain.connect(masterGain);
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(0.08, start + 0.08);
+        gain.gain.linearRampToValueAtTime(0, start + duration);
+        osc.start(start);
+        osc.stop(start + duration + 0.1);
+        window._oscs=(window._oscs||[]).concat({osc,gain});
+      });
+    };
+    scheduleBell(0);
+    window._bellRepeat = setInterval(()=>scheduleBell(4.5), 4500);
     
   } else {
     playing=false;btn.textContent='♪ ambient sound';
+    if(window._bellRepeat) clearInterval(window._bellRepeat);
     (window._oscs||[]).forEach(({osc,gain,lfo})=>{
-      gain.gain.setTargetAtTime(0,audioCtx.currentTime,0.5);
+      if(gain) gain.gain.setTargetAtTime(0,audioCtx.currentTime,0.5);
       if(lfo) lfo.stop(audioCtx.currentTime + 0.5);
-      setTimeout(()=>{try{osc.stop()}catch(e){}},1500);
+      setTimeout(()=>{try{if(osc)osc.stop()}catch(e){}},1500);
     });
     window._oscs=[];
   }
